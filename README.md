@@ -92,12 +92,37 @@ static const String baseUrl = 'http://localhost:32773'; // Your Magento URL
 
 ### 3. Magento Setup
 
+#### Option A: Customer Authentication (Default)
+This app uses customer login (email/password). No manual token setup needed:
+1. Ensure customer accounts are enabled in Magento
+2. Users login via the app and receive an authentication token automatically
+3. The token is stored in `SharedPreferences` with key `'auth_token'`
+4. Token is automatically injected into API requests via interceptors in:
+   - `lib/core/network/dio_client.dart` (line 29-31)
+   - `lib/core/graphql/graphql_client.dart` (line 29-31)
+
+#### Option B: Integration Token (For Testing/Development)
+If you need a static integration token for development:
 1. Go to Magento Admin Panel
-2. Navigate to System > Extensions > Integrations
-3. Create a new integration
-4. Grant necessary API permissions
-5. Activate the integration
-6. Copy the Access Token
+2. Navigate to **System > Extensions > Integrations**
+3. Click **Add New Integration**
+4. Fill in Name (e.g., "Mobile App")
+5. In the **API** tab, grant permissions:
+   - Catalog > Products (read)
+   - Sales > Orders (read/write)
+   - Carts (read/write)
+   - Customers (read/write)
+6. Click **Save**
+7. Click **Activate** on the integration
+8. Copy the **Access Token** shown
+9. To use this token instead of customer auth, modify `lib/core/network/dio_client.dart`:
+   ```dart
+   // Replace line 29 with your integration token:
+   const token = 'YOUR_INTEGRATION_TOKEN_HERE';
+   if (token.isNotEmpty) {
+     options.headers['Authorization'] = 'Bearer $token';
+   }
+   ```
 
 ### 4. Install Dependencies
 
